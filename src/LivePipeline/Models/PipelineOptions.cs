@@ -43,10 +43,10 @@ public sealed class PipelineOptions
 
     // ── Worker Pool ───────────────────────────────────────────────────────────
     /// <summary>
-    /// Количество воркеров-парсеров. По умолчанию — число логических ядер.
-    /// При CPU-bound парсинге значения > Environment.ProcessorCount бесполезны.
+    /// Количество воркеров-парсеров. По умолчанию 1: несколько воркеров не сохраняют
+    /// порядок пакетов и могут разобрать данные раньше их шаблона.
     /// </summary>
-    public int  ParserWorkerCount     { get; set; } = Environment.ProcessorCount;
+    public int  ParserWorkerCount     { get; set; } = 1;
 
     // ── Aggregator / WebSocket ────────────────────────────────────────────────
     /// <summary>Интервал публикации метрик через WebSocket (мс).</summary>
