@@ -17,11 +17,13 @@ All notable changes to this project are documented here.
 
 - Per-router data: `ExporterIp` column, `Router` dashboard variable, top source/destination IP and traffic-by-router panels.
 - Parser tests in `tests/NetFlowAnalizer.Tests`.
+- MikroTik load generator `tools/NetFlowLoadGen` and `docs/LOAD_TESTING.md`.
 
 ### Fixed
 
 - Templates from different exporters no longer overwrite each other.
 - One parser worker by default.
+- ClickHouse writer stopped permanently after the first full batch (50 000 rows), without any log message.
 - Rows dropped by a full persistence queue are now counted and logged.
 
 ### Security

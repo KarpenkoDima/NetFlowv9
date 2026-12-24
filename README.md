@@ -468,35 +468,13 @@ Grafana and the browser can convert UTC timestamps to the user's local timezone 
 
 ## Synthetic load
 
-The project documentation contains a synthetic NetFlow generator that can be used when a physical router is unavailable.
-
-Create a console project:
+`tools/NetFlowLoadGen` simulates two MikroTik routers:
 
 ```bash
-mkdir synload
-cd synload
-dotnet new console
+dotnet run -c Release --project tools/NetFlowLoadGen -- --pps 100 --seconds 60
 ```
 
-Use the generator described in:
-
-```text
-docs/LIVEPIPELINE_GUIDE.md
-```
-
-Run it with:
-
-```bash
-dotnet run
-```
-
-The generator sends synthetic NetFlow v9 templates and data records to:
-
-```text
-udp://127.0.0.1:2055
-```
-
-Synthetic traffic is intended for functional and development testing. It does not replace load tests with real MikroTik templates and realistic traffic distributions.
+See [docs/LOAD_TESTING.md](docs/LOAD_TESTING.md) for load steps and loss checks.
 
 ---
 
