@@ -118,7 +118,8 @@ public sealed class NetFlowParserWorkerPool : BackgroundService
         int count = _parser.TryParseRecords(
             buffer.Span,
             buffer.TimestampUtcTicks,
-            recordBuf.AsSpan());
+            recordBuf.AsSpan(),
+            buffer.ExporterIp);
 
         for (int i = 0; i < count; i++)
             await writer.WriteAsync(recordBuf[i], ct).ConfigureAwait(false);

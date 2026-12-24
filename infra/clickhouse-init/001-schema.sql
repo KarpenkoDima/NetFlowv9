@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS netflow.flows_raw
     DstPort   UInt16   CODEC(ZSTD(1)),
     Protocol  UInt8    CODEC(ZSTD(1)),
     Bytes     UInt64   CODEC(ZSTD(1)),
-    Packets   UInt64   CODEC(ZSTD(1))
+    Packets   UInt64   CODEC(ZSTD(1)),
+    ExporterIp UInt32  DEFAULT 0 CODEC(ZSTD(1))  -- IP роутера-экспортёра
 )
 ENGINE = MergeTree
 PARTITION BY toYYYYMMDD(Timestamp)

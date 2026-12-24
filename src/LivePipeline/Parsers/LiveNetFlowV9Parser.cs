@@ -60,7 +60,8 @@ public sealed class LiveNetFlowV9Parser
     public int TryParseRecords(
         ReadOnlySpan<byte>      data,
         long                    receivedAtTicks,
-        Span<InboundFlowRecord> outputBuf)
+        Span<InboundFlowRecord> outputBuf,
+        uint                    exporterIp = 0)
     {
         // ── Minimum sanity check ──────────────────────────────────────────────
         if (data.Length < NetFlowV9Header.HeaderSize)
@@ -114,7 +115,7 @@ public sealed class LiveNetFlowV9Parser
             {
                 // Template FlowSet — register templates into cache.
                 // May allocate TemplateRecord objects (one-time, not per-packet).
-                ParseTemplateFlowSet(content, sourceId);
+                ParseTemplateFlowSet(content, sourceId, exporterIp);
             }
             else if (flowSetId >= 256)
             {
@@ -125,7 +126,8 @@ public sealed class LiveNetFlowV9Parser
                     flowSetId,
                     sequenceNumber,
                     flowTimestamp,
-                    outputBuf[written..]);
+                    outputBuf[written..],
+                    exporterIp);
             }
             // flowSetId == 1 → Options Template FlowSet (RFC 3954 §6.2) — skip.
 
@@ -140,7 +142,7 @@ public sealed class LiveNetFlowV9Parser
     // Allocates TemplateRecord / TemplateField[] once per new template.
     // Subsequent packets with the same SourceId+TemplateId are cache hits.
 
-    private void ParseTemplateFlowSet(ReadOnlySpan<byte> content, uint sourceId)
+    private void ParseTemplateFlowSet(ReadOnlySpan<byte> content, uint sourceId, uint exporterIp)
     {
         int offset = 0;
 
@@ -173,7 +175,7 @@ public sealed class LiveNetFlowV9Parser
                 offset += 4;
             }
 
-            _templateCache.AddTemplate(sourceId, template);
+            _templateCache.AddTemplate(sourceId, template, exporterIp);
 
             _log.LogDebug(
                 "Template registered: Source={SId} ID={TId} Fields={FC} RecordLen={RL}B",
@@ -203,13 +205,14 @@ public sealed class LiveNetFlowV9Parser
         ushort                  templateId,
         uint                    sequenceNumber,
         DateTimeOffset          flowTimestamp,
-        Span<InboundFlowRecord> outputBuf)
+        Span<InboundFlowRecord> outputBuf,
+        uint                    exporterIp)
     {
-        var template = _templateCache.GetTemplate(sourceId, templateId);
+        var template = _templateCache.GetTemplate(sourceId, templateId, exporterIp);
         if (template is null)
         {
             _log.LogDebug(
-                "Unknown template: Source={SId} ID={TId} — buffering until template arrives",
+                "Unknown template: Source={SId} ID={TId} — data FlowSet skipped until template arrives",
                 sourceId, templateId);
             return 0;
         }
@@ -306,6 +309,7 @@ public sealed class LiveNetFlowV9Parser
                 Packets        = packets,
                 FlowTimestamp  = flowTimestamp,
                 SourceId       = sourceId,
+                ExporterIp     = exporterIp,
                 SequenceNumber = sequenceNumber,
             };
 

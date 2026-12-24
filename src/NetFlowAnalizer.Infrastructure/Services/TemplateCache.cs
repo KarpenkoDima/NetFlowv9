@@ -8,25 +8,27 @@ namespace NetFlowAnalizer.Infrastructure.Services;
 /// </summary>
 public class TemplateCache : ITemplateCache
 {
-    private readonly Dictionary<uint, Dictionary<ushort, TemplateRecord>> _cache = new();
+    // Ключ включает IP экспортёра: SourceId уникален только в пределах одного устройства
+    // (RFC 3954), и два MikroTik по умолчанию присылают одинаковый SourceId.
+    private readonly Dictionary<(uint ExporterIp, uint SourceId), Dictionary<ushort, TemplateRecord>> _cache = new();
     private readonly object _lock = new();
 
-    public void AddTemplate(uint sourceId, TemplateRecord template)
+    public void AddTemplate(uint sourceId, TemplateRecord template, uint exporterIp = 0)
     {
         lock (_lock)
         {
-            if (!_cache.ContainsKey(sourceId))
-                _cache[sourceId] = new Dictionary<ushort, TemplateRecord>();
+            if (!_cache.TryGetValue((exporterIp, sourceId), out var templates))
+                _cache[(exporterIp, sourceId)] = templates = new Dictionary<ushort, TemplateRecord>();
 
-            _cache[sourceId][template.TemplateId] = template;
+            templates[template.TemplateId] = template;
         }
     }
 
-    public TemplateRecord? GetTemplate(uint sourceId, ushort templateId)
+    public TemplateRecord? GetTemplate(uint sourceId, ushort templateId, uint exporterIp = 0)
     {
         lock (_lock)
         {
-            if (_cache.TryGetValue(sourceId, out var templates))
+            if (_cache.TryGetValue((exporterIp, sourceId), out var templates))
                 if (templates.TryGetValue(templateId, out var template))
                     return template;
 
@@ -38,11 +40,15 @@ public class TemplateCache : ITemplateCache
     {
         lock (_lock)
         {
-            // Return a deep copy to avoid external modifications
+            // Копия, сгруппированная по SourceId (нужна офлайн-экспорту, где экспортёр один).
             var result = new Dictionary<uint, Dictionary<ushort, TemplateRecord>>();
-            foreach (var kvp in _cache)
+            foreach (var ((_, sourceId), templates) in _cache)
             {
-                result[kvp.Key] = new Dictionary<ushort, TemplateRecord>(kvp.Value);
+                if (!result.TryGetValue(sourceId, out var merged))
+                    result[sourceId] = merged = new Dictionary<ushort, TemplateRecord>();
+
+                foreach (var (id, template) in templates)
+                    merged[id] = template;
             }
             return result;
         }
