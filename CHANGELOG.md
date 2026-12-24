@@ -30,6 +30,10 @@ All notable changes to this project are documented here.
 
 - Grafana requires a login; ClickHouse requires a password and is published on localhost only.
 
+### Changed
+
+- All projects and Docker images moved to .NET 10 LTS (.NET 8 and 9 are out of support since 2026-11-10).
+
 ### Removed
 
 - Duplicate dashboard files (`view/`, `wwwroot/index-2.html`, `wwwroot/app.js`).

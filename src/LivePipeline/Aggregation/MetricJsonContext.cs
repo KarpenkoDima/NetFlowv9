@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace NetFlowAnalizer.LivePipeline.Aggregation;
 
 /// <summary>
-/// Source Generation JSON-контекст (.NET 9).
+/// Source Generation JSON-контекст (System.Text.Json).
 ///
 /// Зачем?
 ///   — Полностью исключает рефлексию в сериализаторе.

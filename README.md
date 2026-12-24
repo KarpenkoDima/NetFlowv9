@@ -1,6 +1,6 @@
 # NetFlow v9 Live Pipeline
 
-A high-performance NetFlow v9 collector built with .NET 9, `System.Threading.Channels`, ClickHouse, Grafana and WebSockets.
+A high-performance NetFlow v9 collector built with .NET 10, `System.Threading.Channels`, ClickHouse, Grafana and WebSockets.
 
 The application receives NetFlow v9 datagrams over UDP, parses template-based flow records, calculates live traffic metrics, stores flow metadata in ClickHouse and exposes dashboards for network traffic analysis.
 
