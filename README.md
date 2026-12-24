@@ -19,7 +19,7 @@ The application receives NetFlow v9 datagrams over UDP, parses template-based fl
 
 The current deployment receives NetFlow traffic from two MikroTik routers through a shared processing pipeline.
 
-The application is designed for a small installation of up to five exporters. However, the current version does not persist the exporter address and does not provide reliable per-router separation in ClickHouse or Grafana.
+The application is designed for a small installation of up to five exporters. Flows are stored with the exporter address, so routers can be separated in ClickHouse and Grafana.
 
 The collector processes network-flow metadata only. It does not capture packet payloads, HTTP content, files, credentials or application data.
 
@@ -62,7 +62,7 @@ Pipeline__ParserWorkerCount=1
 
 This preserves packet processing order inside the parser pipeline.
 
-It does not provide complete template isolation between exporters. See [Known limitations](#known-limitations) for details.
+Templates are isolated per exporter. See [Known limitations](#known-limitations) for details.
 
 ---
 
@@ -129,7 +129,7 @@ Enable Traffic Flow:
 
 ```routeros
 /ip traffic-flow
-set enabled=yes packet-sampling=no
+set enabled=yes packet-sampling=no active-flow-timeout=1m
 ```
 
 Add the collector as a NetFlow v9 target:
@@ -143,6 +143,8 @@ add dst-address=<COLLECTOR_IP> \
     v9-template-refresh=20 \
     v9-template-timeout=1m
 ```
+
+`active-flow-timeout=1m` is important: the RouterOS default is 30 minutes, so without it the traffic of long connections shows up in the graphs as rare large spikes.
 
 Replace:
 
@@ -409,7 +411,7 @@ Pipeline__MetricFlushIntervalMs=1000
 
 Do not increase the parser worker count merely because several routers send traffic to the collector.
 
-The current parser worker pool does not shard packets by exporter. Multiple workers may process a Data FlowSet before the Template FlowSet required to decode it.
+The parser worker pool does not shard packets by exporter. Multiple workers may process a Data FlowSet before the Template FlowSet required to decode it.
 
 ---
 
@@ -576,48 +578,18 @@ http://localhost:5000
 
 ## Known limitations
 
-### Exporter identity is not persisted
+### Exporter identity
 
-The UDP receiver currently processes the datagram payload without preserving the sender endpoint.
+Each flow is stored with the sender's IPv4 address (`flows_raw.ExporterIp`), and templates are cached per `ExporterAddress + SourceId + TemplateId`.
 
-As a result:
+* `flows_trends_1m` is still a total over all routers.
+* If NAT sits between the routers and the collector (for example Docker Desktop port publishing), all exporters appear with the same address. Check `ExporterIp` after deployment.
 
-* the exporter IP address is not stored in ClickHouse;
-* Grafana cannot filter flows reliably by router;
-* the collector cannot report a separate last-seen time for each exporter;
-* traffic from multiple routers is aggregated into one shared view.
+### Packet ordering
 
-### Template cache is not isolated by exporter
+One parser worker is used by default. With several workers a Data FlowSet may be processed before the Template FlowSet needed to decode it.
 
-The current template-cache identity is based on:
-
-```text
-SourceId + TemplateId
-```
-
-A complete multi-exporter implementation should use:
-
-```text
-ExporterAddress + SourceId + TemplateId
-```
-
-If two routers use the same source and template identifiers for different structures, one template may replace another.
-
-The current deployment assumes centrally controlled MikroTik routers with compatible export templates.
-
-### Packet ordering with several parser workers
-
-Multiple parser workers consume packets from one shared channel.
-
-A Data FlowSet may theoretically be processed before the Template FlowSet needed to decode it.
-
-For the current installation:
-
-```bash
-Pipeline__ParserWorkerCount=1
-```
-
-is recommended.
+---
 
 ### UDP is best effort
 
