@@ -135,8 +135,10 @@ public sealed class NetFlowClickHouseWriter : BackgroundService
 
                 if (count >= _opts.BatchSize)
                 {
+                    // Таймер здесь не перевзводим: предыдущий WaitForNextTickAsync ещё ждёт,
+                    // а второй одновременный вызов бросает InvalidOperationException
+                    // и навсегда останавливает запись в ClickHouse.
                     count = await FlushAsync(count, ct).ConfigureAwait(false);
-                    flushTimerTask = timer.WaitForNextTickAsync(ct).AsTask();
                 }
             }
         }
