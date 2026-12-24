@@ -431,6 +431,10 @@ The included dashboard provides:
 | Bps / Pps             | `flows_trends_1m` | Approximate exported traffic rates              |
 | Summary               | `flows_trends_1m` | Flows, bytes and packets for the selected range |
 | Top destination ports | `flows_raw`       | Destination ports ranked by byte volume         |
+| Top source / destination IPs | `flows_raw` | Who used the most traffic in the period |
+| Traffic by router     | `flows_raw`       | Volume and last-seen time per exporter          |
+
+The `Router` variable filters the port and IP tables. Rates and summary always cover all routers.
 
 Open:
 

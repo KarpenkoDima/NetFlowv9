@@ -4,6 +4,36 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.1.0] — 2026-12-24
+
+### Upgrade notes
+
+- Create `.env` from `.env.example`; `docker compose` now requires both passwords.
+- On an existing Grafana volume reset the admin password (see README).
+- Set `active-flow-timeout=1m` on the routers.
+- `flows_raw.ExporterIp` is added automatically; older rows show `0.0.0.0`.
+
+### Added
+
+- Per-router data: `ExporterIp` column, `Router` dashboard variable, top source/destination IP and traffic-by-router panels.
+- Parser tests in `tests/NetFlowAnalizer.Tests`.
+
+### Fixed
+
+- Templates from different exporters no longer overwrite each other.
+- One parser worker by default.
+- Rows dropped by a full persistence queue are now counted and logged.
+
+### Security
+
+- Grafana requires a login; ClickHouse requires a password and is published on localhost only.
+
+### Removed
+
+- Duplicate dashboard files (`view/`, `wwwroot/index-2.html`, `wwwroot/app.js`).
+
+---
+
 ## [1.0.0] — 2026-08-03
 
 First production release. Replaces the offline PCAP analyzer with a live
