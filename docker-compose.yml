@@ -1,16 +1,15 @@
 services:
   clickhouse:
-    image: clickhouse/clickhouse-server:latest #24.8
+    image: clickhouse/clickhouse-server:${CLICKHOUSE_VERSION:-latest}
     container_name: netflow-clickhouse
     ports:
-      - "8123:8123"
-      - "9000:9000"
+      # Только локально: коллектор и Grafana ходят по внутренней сети compose.
+      - "127.0.0.1:8123:8123"
     environment:
       - CLICKHOUSE_DB=netflow
       - CLICKHOUSE_USER=default
-      - CLICKHOUSE_PASSWORD=
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD in .env}
       - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
-      - ./timezone.xml:/etc/clickhouse-server/config.d/timezone.xml
     volumes:
       - clickhouse-data:/var/lib/clickhouse
       - ./infra/clickhouse-init:/docker-entrypoint-initdb.d
@@ -26,7 +25,7 @@ services:
     container_name: netflow-livepipeline
     environment:
       - Pipeline__UdpPort=2055
-      - ClickHouse__ConnectionString=Host=clickhouse;Port=8123;Database=netflow;User=default;Password=
+      - ClickHouse__ConnectionString=Host=clickhouse;Port=8123;Database=netflow;Username=default;Password=${CLICKHOUSE_PASSWORD}
     ports:
       - "5000:5000"       # HTTP / WebSocket дашборд
       - "2055:2055/udp"   # NetFlow UDP
@@ -35,15 +34,14 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:${GRAFANA_VERSION:-latest}
     container_name: netflow-grafana
     ports:
       - "3000:3000"
     environment:
       - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource
-      - GF_AUTH_ANONYMOUS_ENABLED=true
-      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
-      - GF_AUTH_DISABLE_LOGIN_FORM=true
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
     volumes:
       - grafana-data:/var/lib/grafana
       - ./infra/grafana/provisioning:/etc/grafana/provisioning

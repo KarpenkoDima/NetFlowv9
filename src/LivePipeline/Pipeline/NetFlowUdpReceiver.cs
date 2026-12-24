@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading.Channels;
@@ -60,6 +61,9 @@ public sealed class NetFlowUdpReceiver : BackgroundService
 
         var writer = _channels.RawPackets.Writer;
 
+        // Один SocketAddress на весь цикл: адрес отправителя получаем без аллокаций на пакет.
+        var sender = new SocketAddress(AddressFamily.InterNetwork);
+
         // ── Основной цикл приёма ─────────────────────────────────────────────
         try
         {
@@ -73,7 +77,7 @@ public sealed class NetFlowUdpReceiver : BackgroundService
                 {
                     // Используем Memory<byte>-перегрузку — без выделения SocketAsyncEventArgs
                     bytesReceived = await socket
-                        .ReceiveAsync(buffer.AsMemory(), SocketFlags.None, stoppingToken)
+                        .ReceiveFromAsync(buffer.AsMemory(), SocketFlags.None, sender, stoppingToken)
                         .ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
@@ -100,7 +104,9 @@ public sealed class NetFlowUdpReceiver : BackgroundService
                 var descriptor = new RawPacketBuffer(
                     array:              buffer,
                     length:             bytesReceived,
-                    timestampUtcTicks:  DateTime.UtcNow.Ticks);
+                    timestampUtcTicks:  DateTime.UtcNow.Ticks,
+                    // sockaddr_in: 2 байта family, 2 байта порт, затем 4 байта IPv4 (BE).
+                    exporterIp:         BinaryPrimitives.ReadUInt32BigEndian(sender.Buffer.Span[4..]));
 
                 // 2. Пишем дескриптор в Channel 1.
                 //    WriteAsync ждёт (backpressure), если канал заполнен —

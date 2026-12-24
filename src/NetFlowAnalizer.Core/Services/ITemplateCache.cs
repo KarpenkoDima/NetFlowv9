@@ -10,12 +10,12 @@ public interface ITemplateCache
     /// <summary>
     /// Add or update a template for a specific source
     /// </summary>
-    void AddTemplate(uint sourceId, TemplateRecord template);
+    void AddTemplate(uint sourceId, TemplateRecord template, uint exporterIp = 0);
 
     /// <summary>
     /// Get template by source ID and template ID
     /// </summary>
-    TemplateRecord? GetTemplate(uint sourceId, ushort templateId);
+    TemplateRecord? GetTemplate(uint sourceId, ushort templateId, uint exporterIp = 0);
 
     /// <summary>
     /// Get all templates grouped by source ID

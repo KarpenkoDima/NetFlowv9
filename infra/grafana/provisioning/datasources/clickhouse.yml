@@ -12,4 +12,4 @@ datasources:
       timezone: UTC
     secureJsonData:
       username: default
-      password: ""
+      password: $CLICKHOUSE_PASSWORD

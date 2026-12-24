@@ -12,7 +12,7 @@ function formatBytes(bytes, decimals = 2) {
     const dm = decimals < 0 ? 0 : decimals;
     const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    const idx = Math.min(i, sizes.length - 1);
+    const idx = Math.max(0, Math.min(i, sizes.length - 1));   // значения меньше 1 давали "undefined"
     return `${parseFloat((bytes / Math.pow(k, idx)).toFixed(dm))} ${sizes[idx]}`;
 }
 
@@ -21,7 +21,7 @@ function formatBitsPerSecond(bps) {
     const k = 1000;
     const sizes = ['bps', 'Kbps', 'Mbps', 'Gbps', 'Tbps'];
     const i = Math.floor(Math.log(bps) / Math.log(k));
-    const idx = Math.min(i, sizes.length - 1);
+    const idx = Math.max(0, Math.min(i, sizes.length - 1));   // значения меньше 1 давали "undefined"
     return `${parseFloat((bps / Math.pow(k, idx)).toFixed(2))} ${sizes[idx]}`;
 }
 

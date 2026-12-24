@@ -25,6 +25,9 @@ public readonly record struct InboundFlowRecord
     public DateTimeOffset FlowTimestamp { get; init; }
 
     // ── Метаданные экспортёра ─────────────────────────────────────────────────
+    /// <summary>IPv4-адрес роутера, приславшего запись (host-order).</summary>
+    public uint   ExporterIp { get; init; }
+
     /// <summary>Source-ID (Observation Domain) из заголовка пакета.</summary>
     public uint   SourceId  { get; init; }
 

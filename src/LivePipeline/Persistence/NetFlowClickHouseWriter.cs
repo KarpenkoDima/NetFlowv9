@@ -45,6 +45,7 @@ public sealed class NetFlowClickHouseWriter : BackgroundService
     private static readonly string[] ColumnNames =
     [
         "Timestamp", "SrcIp", "DstIp", "SrcPort", "DstPort", "Protocol", "Bytes", "Packets",
+        "ExporterIp",
     ];
 
     private readonly PipelineChannels                   _channels;
@@ -52,7 +53,7 @@ public sealed class NetFlowClickHouseWriter : BackgroundService
     private readonly ClickHouseOptions                  _opts;
     private readonly ILogger<NetFlowClickHouseWriter>   _log;
 
-    // Пул переиспользуемых object?[8]-строк — избегаем `new object?[8]` на каждую
+    // Пул переиспользуемых object?[]-строк — избегаем `new object?[]` на каждую
     // flow-запись (BatchSize аллокаций на каждый flush под нагрузкой).
     // Боксинг отдельных полей (DateTime/uint/ushort/byte/ulong) остаётся —
     // это требование ClickHouseBulkCopy.WriteToServerAsync(IEnumerable<object?[]>),
@@ -60,6 +61,7 @@ public sealed class NetFlowClickHouseWriter : BackgroundService
     private readonly object?[][] _rowPool;
 
     private long _droppedCount;
+    private bool _schemaChecked;
 
     public NetFlowClickHouseWriter(
         PipelineChannels                 channels,
@@ -128,12 +130,15 @@ public sealed class NetFlowClickHouseWriter : BackgroundService
                 row[5] = record.Protocol;
                 row[6] = record.Bytes;
                 row[7] = record.Packets;
+                row[8] = record.ExporterIp;
                 count++;
 
                 if (count >= _opts.BatchSize)
                 {
+                    // Таймер здесь не перевзводим: предыдущий WaitForNextTickAsync ещё ждёт,
+                    // а второй одновременный вызов бросает InvalidOperationException
+                    // и навсегда останавливает запись в ClickHouse.
                     count = await FlushAsync(count, ct).ConfigureAwait(false);
-                    flushTimerTask = timer.WaitForNextTickAsync(ct).AsTask();
                 }
             }
         }
@@ -161,6 +166,18 @@ public sealed class NetFlowClickHouseWriter : BackgroundService
                 await using var connection = await _connectionFactory
                     .CreateOpenConnectionAsync(ct)
                     .ConfigureAwait(false);
+
+                // init-скрипты ClickHouse выполняются только на пустом volume, поэтому
+                // на уже работающей установке колонку добавляем здесь (идемпотентно).
+                if (!_schemaChecked)
+                {
+                    await using var command = connection.CreateCommand();
+                    command.CommandText =
+                        $"ALTER TABLE {_opts.RawTableName} " +
+                        "ADD COLUMN IF NOT EXISTS ExporterIp UInt32 DEFAULT 0 CODEC(ZSTD(1))";
+                    await command.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+                    _schemaChecked = true;
+                }
 
                 // ClickHouseBulkCopy is marked [Obsolete] in ClickHouse.Driver 1.2.0,
                 // but there is no non-obsolete bulk-insert alternative available;
@@ -214,6 +231,10 @@ public sealed class NetFlowClickHouseWriter : BackgroundService
             var dropped = Interlocked.Exchange(ref _droppedCount, 0);
             if (dropped > 0)
                 _log.LogWarning("[ClickHouseWriter] Dropped {Count} rows in the last minute due to flush failures", dropped);
+
+            var overflow = _channels.TakePersistenceDropped();
+            if (overflow > 0)
+                _log.LogWarning("[ClickHouseWriter] Dropped {Count} rows in the last minute because the persistence queue was full", overflow);
         }
     }
 }

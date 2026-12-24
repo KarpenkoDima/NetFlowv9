@@ -16,8 +16,12 @@ public readonly struct RawPacketBuffer
     /// <summary>Время приёма пакета (UTC) — заполняется один раз в Receiver.</summary>
     public readonly long TimestampUtcTicks;
 
-    public RawPacketBuffer(byte[] array, int length, long timestampUtcTicks)
+    /// <summary>IPv4-адрес экспортёра (отправителя датаграммы).</summary>
+    public readonly uint ExporterIp;
+
+    public RawPacketBuffer(byte[] array, int length, long timestampUtcTicks, uint exporterIp = 0)
     {
+        ExporterIp = exporterIp;
         Array = array;
         Length = length;
         TimestampUtcTicks = timestampUtcTicks;
