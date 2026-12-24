@@ -39,7 +39,7 @@ public sealed class PipelineOptions
     /// Ёмкость канала для записей, идущих на персист в ClickHouse.
     /// FullMode=DropWrite — персист best-effort, не блокирует live-метрики.
     /// </summary>
-    public int  Channel3Capacity { get; set; } = 100_000;
+    public int  Channel3Capacity { get; set; } = 500_000;
 
     // ── Worker Pool ───────────────────────────────────────────────────────────
     /// <summary>
