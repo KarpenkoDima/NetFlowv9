@@ -3,7 +3,10 @@
     "list": [
       {
         "builtIn": 1,
-        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
         "enable": true,
         "hide": true,
         "iconColor": "rgba(0, 211, 255, 1)",
@@ -19,10 +22,15 @@
   "links": [],
   "panels": [
     {
-      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-netflow" },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-netflow"
+      },
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "axisCenteredZero": false,
             "axisColorMode": "text",
@@ -38,122 +46,509 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "BitsPerSecond" },
+            "matcher": {
+              "id": "byName",
+              "options": "BitsPerSecond"
+            },
             "properties": [
-              { "id": "unit", "value": "bps" },
-              { "id": "custom.axisPlacement", "value": "left" }
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "PacketsPerSec" },
+            "matcher": {
+              "id": "byName",
+              "options": "PacketsPerSec"
+            },
             "properties": [
-              { "id": "unit", "value": "pps" },
-              { "id": "custom.axisPlacement", "value": "right" }
+              {
+                "id": "unit",
+                "value": "pps"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
             ]
           }
         ]
       },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
       "id": 1,
       "options": {
-        "legend": { "calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "none" }
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       },
       "targets": [
         {
-          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-netflow" },
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse-netflow"
+          },
           "format": 0,
           "queryType": "sql",
           "rawSql": "SELECT Timestamp, BitsPerSecond, PacketsPerSec FROM netflow.flows_trends_1m WHERE $__timeFilter(Timestamp) ORDER BY Timestamp",
           "refId": "A"
         }
       ],
-      "title": "Bps / Pps Over Time",
+      "title": "Bps / Pps Over Time (all routers)",
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-netflow" },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-netflow"
+      },
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "thresholds" },
-          "custom": { "align": "auto", "cellOptions": { "type": "auto" } },
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
           "mappings": [],
-          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] }
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "Bytes" },
-            "properties": [ { "id": "unit", "value": "bytes" } ]
+            "matcher": {
+              "id": "byName",
+              "options": "Bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
           }
         ]
       },
-      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 8 },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
       "id": 2,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
         "textMode": "auto"
       },
       "targets": [
         {
-          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-netflow" },
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse-netflow"
+          },
           "format": 1,
           "queryType": "sql",
           "rawSql": "SELECT sum(TotalFlows) AS Flows, sum(TotalBytes) AS Bytes, sum(TotalPackets) AS Packets FROM netflow.flows_trends_1m WHERE $__timeFilter(Timestamp)",
           "refId": "A"
         }
       ],
-      "title": "Summary (selected period)",
+      "title": "Summary (selected period, all routers)",
       "type": "stat"
     },
     {
-      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-netflow" },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-netflow"
+      },
       "fieldConfig": {
         "defaults": {
-          "custom": { "align": "auto", "cellOptions": { "type": "auto" }, "filterable": true },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          },
           "mappings": [],
-          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] }
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "TotalBytes" },
-            "properties": [ { "id": "unit", "value": "bytes" } ]
+            "matcher": {
+              "id": "byName",
+              "options": "TotalBytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
           }
         ]
       },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
       "id": 3,
       "options": {
         "cellHeight": "sm",
-        "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
         "showHeader": true,
-        "sortBy": [ { "desc": true, "displayName": "TotalBytes" } ]
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "TotalBytes"
+          }
+        ]
       },
       "targets": [
         {
-          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-netflow" },
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse-netflow"
+          },
           "format": 1,
           "queryType": "sql",
-          "rawSql": "SELECT DstPort, sum(Bytes) AS TotalBytes, sum(Packets) AS TotalPackets FROM netflow.flows_raw WHERE $__timeFilter(Timestamp) GROUP BY DstPort ORDER BY TotalBytes DESC LIMIT 10",
+          "rawSql": "SELECT DstPort, sum(Bytes) AS TotalBytes, sum(Packets) AS TotalPackets FROM netflow.flows_raw WHERE $__timeFilter(Timestamp) AND ('${router}' = 'all' OR IPv4NumToString(ExporterIp) = '${router}') GROUP BY DstPort ORDER BY TotalBytes DESC LIMIT 10",
           "refId": "A"
         }
       ],
       "title": "Top 10 Destination Ports",
       "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-netflow"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TotalBytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "id": 4,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "TotalBytes"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse-netflow"
+          },
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT IPv4NumToString(SrcIp) AS IP, sum(Bytes) AS TotalBytes, sum(Packets) AS TotalPackets FROM netflow.flows_raw WHERE $__timeFilter(Timestamp) AND ('${router}' = 'all' OR IPv4NumToString(ExporterIp) = '${router}') GROUP BY SrcIp ORDER BY TotalBytes DESC LIMIT 10",
+          "refId": "A"
+        }
+      ],
+      "title": "Top 10 Source IPs",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-netflow"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TotalBytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "id": 5,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "TotalBytes"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse-netflow"
+          },
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT IPv4NumToString(DstIp) AS IP, sum(Bytes) AS TotalBytes, sum(Packets) AS TotalPackets FROM netflow.flows_raw WHERE $__timeFilter(Timestamp) AND ('${router}' = 'all' OR IPv4NumToString(ExporterIp) = '${router}') GROUP BY DstIp ORDER BY TotalBytes DESC LIMIT 10",
+          "refId": "A"
+        }
+      ],
+      "title": "Top 10 Destination IPs",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-netflow"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TotalBytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "id": 6,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "TotalBytes"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse-netflow"
+          },
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT IPv4NumToString(ExporterIp) AS Router, sum(Bytes) AS TotalBytes, sum(Packets) AS TotalPackets, max(Timestamp) AS LastSeen FROM netflow.flows_raw WHERE $__timeFilter(Timestamp) GROUP BY ExporterIp ORDER BY TotalBytes DESC",
+          "refId": "A"
+        }
+      ],
+      "title": "Traffic by Router",
+      "type": "table"
     }
   ],
   "refresh": "30s",
   "schemaVersion": 39,
-  "tags": ["netflow"],
-  "templating": { "list": [] },
-  "time": { "from": "now-1h", "to": "now" },
+  "tags": [
+    "netflow"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "router",
+        "label": "Router",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse-netflow"
+        },
+        "query": "SELECT DISTINCT IPv4NumToString(ExporterIp) FROM netflow.flows_raw WHERE Timestamp > now() - INTERVAL 14 DAY",
+        "definition": "SELECT DISTINCT IPv4NumToString(ExporterIp) FROM netflow.flows_raw WHERE Timestamp > now() - INTERVAL 14 DAY",
+        "includeAll": true,
+        "allValue": "all",
+        "multi": false,
+        "refresh": 2,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
   "timepicker": {},
   "timezone": "browser",
   "title": "NetFlow Traffic",
   "uid": "netflow-traffic",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }
