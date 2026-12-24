@@ -87,9 +87,10 @@ The complete stack consists of:
 * ClickHouse;
 * Grafana.
 
-Start it with:
+Create `.env` with passwords, then start:
 
 ```bash
+cp .env.example .env    # fill in both passwords
 docker compose up --build
 ```
 
@@ -437,26 +438,21 @@ Open:
 http://localhost:3000
 ```
 
-### Security warning
+### Security
 
-The bundled Docker configuration enables development-oriented Grafana settings.
+* Grafana requires a login (`admin` / `GRAFANA_ADMIN_PASSWORD`).
+* ClickHouse requires `CLICKHOUSE_PASSWORD`; its HTTP port is published on `127.0.0.1` only.
+* The live dashboard on port `5000` has **no authentication**. Restrict it, port `3000` and UDP `2055` with the host firewall.
 
-Do not expose the default configuration directly to:
+Upgrading an existing installation: Grafana applies `GRAFANA_ADMIN_PASSWORD` only when its volume is created. Set the password on an existing volume with:
 
-* the internet;
-* a guest network;
-* a general hospital user VLAN;
-* an untrusted administrative network.
+```bash
+docker compose exec grafana grafana cli admin reset-admin-password '<new password>'
+```
 
-Before broader deployment:
+With `ClickHouse` protected by a password, add `--password` to the `clickhouse-client` commands above.
 
-* disable anonymous administrator access;
-* enable authenticated Grafana users;
-* create non-default ClickHouse users;
-* set non-empty passwords;
-* restrict ClickHouse ports;
-* place the dashboard behind HTTPS;
-* restrict access through firewall rules.
+---
 
 ### Timezone
 
