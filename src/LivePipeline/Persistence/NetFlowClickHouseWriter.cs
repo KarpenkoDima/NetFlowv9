@@ -229,6 +229,10 @@ public sealed class NetFlowClickHouseWriter : BackgroundService
             var dropped = Interlocked.Exchange(ref _droppedCount, 0);
             if (dropped > 0)
                 _log.LogWarning("[ClickHouseWriter] Dropped {Count} rows in the last minute due to flush failures", dropped);
+
+            var overflow = _channels.TakePersistenceDropped();
+            if (overflow > 0)
+                _log.LogWarning("[ClickHouseWriter] Dropped {Count} rows in the last minute because the persistence queue was full", overflow);
         }
     }
 }

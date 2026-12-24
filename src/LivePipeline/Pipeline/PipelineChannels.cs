@@ -45,10 +45,15 @@ public sealed class PipelineChannels
     /// SingleWriter=true   — только Aggregator пишет (fan-out из AccumulateLoop).
     /// SingleReader=true   — только NetFlowClickHouseWriter читает.
     /// FullMode=DropWrite  — best-effort: персист НИКОГДА не блокирует live-метрики.
-    ///                       При переполнении новые записи отбрасываются молча
-    ///                       (счётчик потерь ведёт NetFlowClickHouseWriter).
+    ///                       При переполнении новые записи отбрасываются
+    ///                       и подсчитываются (см. TakePersistenceDropped).
     /// </summary>
     public Channel<InboundFlowRecord> RawFlowsForPersistence { get; }
+
+    private long _persistenceDropped;
+
+    /// <summary>Возвращает число записей, отброшенных каналом персиста с прошлого вызова.</summary>
+    public long TakePersistenceDropped() => Interlocked.Exchange(ref _persistenceDropped, 0);
 
     public PipelineChannels(IOptions<PipelineOptions> options)
     {
@@ -79,6 +84,9 @@ public sealed class PipelineChannels
                 SingleWriter                  = true,
                 SingleReader                  = true,
                 AllowSynchronousContinuations = false,
-            });
+            },
+            // При DropWrite TryWrite возвращает true даже для отброшенной записи,
+            // поэтому потери видны только через этот callback.
+            _ => Interlocked.Increment(ref _persistenceDropped));
     }
 }
